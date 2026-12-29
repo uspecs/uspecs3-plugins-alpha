@@ -1,0 +1,24 @@
+# Enum types
+
+An enum type has a fixed set of values, written in snake_case. A field of an enum type takes exactly one of them, or, with `+` after its type, one or more, separated by commas, each once, see [SpecificationItem-BR-9](SpecificationItem.md#specificationitem-br-9-the-value-of-a-field-is-of-the-type-of-the-field).
+
+- `ExternalSpecKind`: `regulation`, `standard`, `document`, `other`
+- `Ending`: `success`, `fail`, `back`
+- `Progress`: `partly`, `implemented`, `verified`: how far a [Scenario](Scenario.md), a [UseCase](UseCase.md), a [ProductGoal](ProductGoal.md), or an item that no Scenario verifies is; `partly` is of a use case or a goal, whose progress follows from others, and is never written; none of them means that it is not implemented, or not known
+- `ItemStatus`: `proposed`, `approved`, `deferred`, `rejected`
+- `ProblemKind`: `contradiction`, `ambiguity`, `vagueness`, `gap`: the kinds of [semantic problem](../glossary.md#semantic-problem) that SpecsHub handles, one at the start of every open question ([BR-23](../rules/BR-23.md))
+- `Severity`: `high`, `medium`, `low`: how much an [open question](../glossary.md#open-question) holds back: `high`, its item cannot be built until it is answered; `medium`, it can be built on a guess that may have to be redone; `low`, a detail that costs little to change ([BR-23](../rules/BR-23.md)); and how much an [Issue](Issue.md) harms: `high`, users or data in production; `medium`, it costs work or risk, and has a way around; `low`, a cleanup
+- `Operation`: `see`, `change`, `create`, `delete`
+- `DeliverableKind`: `web_app`, `mobile_app`, `desktop_app`, `server_app`, `cli`, `library`: what a [Deliverable](Deliverable.md) is: a web app runs in a browser, served from a server or a CDN; a mobile app is installed on a phone or a tablet; a desktop app on a computer; a server app runs on a server or in a cluster, e.g. an executable in a Docker image; a CLI is a command line tool, installed by a package manager; a library is released on its own, with a version that other projects take, e.g. a Go module or a package
+
+## The order of ItemStatus
+
+An item is more decided than another by its status: `approved`, then `proposed`, `deferred`, and `rejected`, see [SpecificationItem-BR-13](SpecificationItem.md#specificationitem-br-13-it-references-no-item-less-decided-than-itself).
+
+```datalog
+next_status("approved", "proposed").
+next_status("proposed", "deferred").
+next_status("deferred", "rejected").
+more_decided(A, B) :- next_status(A, B).
+more_decided(A, C) :- next_status(A, B), more_decided(B, C).
+```
